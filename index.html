@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A clean, ad-free weather forecast for planning outdoor work.">
+  <title>Weather</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="loc-btn" id="locBtn" type="button" aria-haspopup="dialog" aria-label="Change location or settings">
+        <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span class="loc-text">
+          <span class="loc-name" id="locName">—</span>
+          <span class="loc-sub" id="locSub"></span>
+        </span>
+        <svg class="chev-down" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+      </button>
+      <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh forecast">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+      </button>
+    </header>
+
+    <div class="status-row">
+      <span class="status" id="statusText">Loading…</span>
+      <span class="badge offline" id="offlineBadge" hidden>Offline · cached</span>
+    </div>
+
+    <button class="zip-pill" id="zipPill" type="button" hidden>
+      <span>Showing a default location.</span> <strong>Set your ZIP code →</strong>
+      <span class="pill-x" id="zipPillDismiss" role="button" aria-label="Dismiss">✕</span>
+    </button>
+
+    <section class="alerts" id="alerts" aria-live="polite"></section>
+
+    <main id="main">
+      <section class="hero card" id="hero" aria-label="Current conditions"></section>
+
+      <section class="metrics" id="metrics" aria-label="Key conditions"></section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Next 18 hours</h2>
+          <button class="link-btn" id="todayHoursBtn" type="button">Hourly today ›</button>
+        </div>
+        <div class="strip" id="hourStrip" tabindex="0" aria-label="Next 18 hours"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>7-day forecast</h2>
+          <span class="hint">Tap a day for hourly</span>
+        </div>
+        <div class="days card" id="dayList"></div>
+      </section>
+
+      <footer class="foot">Forecast: Open-Meteo · Alerts: NOAA / National Weather Service</footer>
+    </main>
+  </div>
+
+  <!-- Hourly drill-down -->
+  <div class="overlay" id="dayView" hidden role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <div class="overlay-bar">
+      <button class="icon-btn" id="dayBack" type="button" aria-label="Back to forecast">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="overlay-title">
+        <div class="day-title" id="dayTitle"></div>
+        <div class="day-sub" id="daySub"></div>
+      </div>
+      <div class="day-nav">
+        <button class="icon-btn small" id="dayPrev" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn small" id="dayNext" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="overlay-body" id="dayBody"></div>
+  </div>
+
+  <!-- Settings -->
+  <div class="overlay sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="overlay-bar">
+      <div class="overlay-title"><div class="day-title" id="settingsTitle">Location &amp; settings</div></div>
+      <button class="icon-btn" id="settingsClose" type="button" aria-label="Close settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="overlay-body">
+      <form class="search-form" id="searchForm" autocomplete="off">
+        <label class="label" for="searchInput">US ZIP code or city name</label>
+        <div class="search-row">
+          <input id="searchInput" class="input" type="text" inputmode="text" placeholder="e.g. 27601 or Columbus" enterkeyhint="search" maxlength="60">
+          <button class="btn primary" type="submit">Find</button>
+        </div>
+        <div class="search-msg" id="searchMsg" aria-live="polite"></div>
+        <div class="results" id="searchResults"></div>
+      </form>
+
+      <div class="settings-block">
+        <div class="label">Saved locations</div>
+        <div class="saved" id="savedList"></div>
+      </div>
+
+      <div class="settings-block">
+        <div class="label">Units</div>
+        <div class="seg" role="radiogroup" aria-label="Units">
+          <button type="button" class="seg-btn" data-units="imperial" role="radio">°F · mph · inHg</button>
+          <button type="button" class="seg-btn" data-units="metric" role="radio">°C · km/h · hPa</button>
+        </div>
+      </div>
+
+      <p class="settings-note">Refreshes when you open the app, when you return after 15+ minutes, or when you tap refresh. No ads, no tracking, no account.</p>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
